@@ -178,45 +178,6 @@ button {
   margin-bottom:8px;
 }
 
-.mail-row {
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:6px;
-  margin-bottom:8px;
-}
-
-.mail-row input {
-  margin-right:0;
-  margin-bottom:0;
-  flex:1;
-  min-width:160px;
-}
-
-.mail-row select {
-  margin-right:0;
-  margin-bottom:0;
-}
-
-.tab-row {
-  display:flex;
-  gap:8px;
-  margin-bottom:12px;
-}
-
-.account-box {
-  margin-top:8px;
-  padding:12px;
-  border-radius:8px;
-  background:rgba(128,128,128,0.12);
-}
-
-.notice-text {
-  font-size:13px;
-  color:#ffaa44;
-  margin:6px 0 10px;
-}
-
 .modal-bg {
   position:fixed;
   inset:0;
@@ -291,12 +252,6 @@ textarea {
 
 <section id="section-settings" class="section">
   <div class="card">
-    <h3>アカウント設定</h3>
-    <div id="settingsAccountSummary" style="margin-bottom:10px;">未設定（限定公開は非表示）</div>
-    <button class="primary" onclick="showSection('account')">アカウント設定</button>
-  </div>
-
-  <div class="card">
     <h3>クラウド同期</h3>
     <button class="primary" onclick="cloudSave()">クラウド保存</button>
     <button class="gray" onclick="cloudLoad()">クラウド受信</button>
@@ -313,87 +268,6 @@ textarea {
   <div class="card">
     <h3>テーマ切り替え</h3>
     <button class="primary" onclick="toggleTheme()">ライト / ダーク切り替え</button>
-  </div>
-</section>
-
-<section id="section-account" class="section">
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <h3 style="margin:0;">アカウント設定</h3>
-      <button class="gray" onclick="showSection('settings')">設定に戻る</button>
-    </div>
-
-    <div id="accountStatus" style="margin-top:10px;">未設定（限定公開は非表示）</div>
-
-    <div id="accountAuthForms">
-      <div class="tab-row">
-        <button id="tabSignup" class="primary" onclick="switchAccountTab('signup')">新規作成</button>
-        <button id="tabSignin" class="gray" onclick="switchAccountTab('signin')">サインイン</button>
-      </div>
-
-      <!-- 新規作成 -->
-      <div id="signupPanel" class="account-box">
-        <h4>新規作成</h4>
-        <div class="mail-row">
-          <input id="signupUser" type="text" placeholder="メールアドレスまたはID">
-          <span>@</span>
-          <select id="signupDomain" onchange="toggleCustomDomain('signup')">
-            <option value="gmail.com">gmail.com（Google）</option>
-            <option value="outlook.com">outlook.com（Microsoft）</option>
-            <option value="hotmail.com">hotmail.com（Microsoft）</option>
-            <option value="icloud.com">icloud.com（Apple）</option>
-            <option value="x.com">x.com</option>
-            <option value="facebox">facebox</option>
-            <option value="line">line</option>
-            <option value="custom">その他（手入力）</option>
-          </select>
-        </div>
-        <div id="signupCustomDomainRow" style="display:none;">
-          <input id="signupCustomDomain" type="text" placeholder="ドメインを入力（例: yahoo.co.jp）">
-        </div>
-        <input id="signupPassword" type="password" placeholder="パスワードを設定">
-        <div>
-          <button class="primary" onclick="sendVerificationCode()">コードを送信</button>
-        </div>
-
-        <div id="codeVerifyArea" style="display:none; margin-top:10px;">
-          <div id="codeSentInfo" class="notice-text"></div>
-          <input id="verifyCodeInput" type="text" placeholder="届いた6桁コードを入力">
-          <button class="primary" onclick="completeSignup()">完了してサイトへ戻る</button>
-        </div>
-      </div>
-
-      <!-- サインイン -->
-      <div id="signinPanel" class="account-box" style="display:none;">
-        <h4>サインイン</h4>
-        <div class="mail-row">
-          <input id="signinUser" type="text" placeholder="メールアドレスまたはID">
-          <span>@</span>
-          <select id="signinDomain" onchange="toggleCustomDomain('signin')">
-            <option value="gmail.com">gmail.com（Google）</option>
-            <option value="outlook.com">outlook.com（Microsoft）</option>
-            <option value="hotmail.com">hotmail.com（Microsoft）</option>
-            <option value="icloud.com">icloud.com（Apple）</option>
-            <option value="x.com">x.com</option>
-            <option value="facebox">facebox</option>
-            <option value="line">line</option>
-            <option value="custom">その他（手入力）</option>
-          </select>
-        </div>
-        <div id="signinCustomDomainRow" style="display:none;">
-          <input id="signinCustomDomain" type="text" placeholder="ドメインを入力（例: yahoo.co.jp）">
-        </div>
-        <input id="signinPassword" type="password" placeholder="パスワード">
-        <div>
-          <button class="primary" onclick="signInAccount()">サインインしてサイトへ戻る</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="accountSignedInBox" class="account-box" style="display:none;">
-      <div id="signedInEmailText"></div>
-      <button class="danger" style="margin-top:8px;" onclick="signOutAccount()">サインアウト</button>
-    </div>
   </div>
 </section>
 
@@ -454,166 +328,11 @@ let urls = JSON.parse(localStorage.getItem("urls") || "[]").map(item => ({
   ...item,
   visibility: item.visibility || "公開"
 }));
-let accounts = JSON.parse(localStorage.getItem("accounts") || "{}");
-let currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
-let pendingSignup = null;
 
 let currentCategory = "all";
 let editIndex = null;
 let isAuthed = false;
 let searchKeyword = "";
-
-/* カスタムドメイン欄表示 */
-window.toggleCustomDomain = function(prefix){
-  const sel = document.getElementById(prefix + "Domain");
-  const row = document.getElementById(prefix + "CustomDomainRow");
-  row.style.display = sel.value === "custom" ? "block" : "none";
-};
-
-/* アドレス組み立て */
-function buildEmail(prefix){
-  const rawUser = document.getElementById(prefix + "User").value.trim().toLowerCase();
-  const selDomain = document.getElementById(prefix + "Domain").value;
-
-  if(!rawUser) return "";
-
-  if(rawUser.includes("@")){
-    return rawUser;
-  }
-
-  let domain = selDomain;
-  if(selDomain === "custom"){
-    domain = document.getElementById(prefix + "CustomDomain").value.trim().toLowerCase().replace(/^@+/, "");
-    if(!domain) return "";
-  }
-
-  return `${rawUser}@${domain}`;
-}
-
-/* アカウントUI更新 */
-function updateAccountUI(){
-  const statusEl = document.getElementById("accountStatus");
-  const summaryEl = document.getElementById("settingsAccountSummary");
-  const authFormsEl = document.getElementById("accountAuthForms");
-  const signedInBoxEl = document.getElementById("accountSignedInBox");
-  const signedInEmailTextEl = document.getElementById("signedInEmailText");
-
-  if(currentUser && currentUser.email){
-    statusEl.textContent = "アカウント設定済み（限定公開を表示中）";
-    summaryEl.textContent = `設定済み: ${currentUser.email}（限定公開を表示中）`;
-    authFormsEl.style.display = "none";
-    signedInBoxEl.style.display = "block";
-    signedInEmailTextEl.textContent = "サインイン中: " + currentUser.email;
-  } else {
-    statusEl.textContent = "未設定（限定公開は非表示）";
-    summaryEl.textContent = "未設定（限定公開は非表示）";
-    authFormsEl.style.display = "block";
-    signedInBoxEl.style.display = "none";
-    signedInEmailTextEl.textContent = "";
-  }
-}
-
-/* 新規作成 / サインイン タブ切替 */
-window.switchAccountTab = function(tab){
-  const isSignup = tab === "signup";
-  document.getElementById("tabSignup").className = isSignup ? "primary" : "gray";
-  document.getElementById("tabSignin").className = !isSignup ? "primary" : "gray";
-  document.getElementById("signupPanel").style.display = isSignup ? "block" : "none";
-  document.getElementById("signinPanel").style.display = !isSignup ? "block" : "none";
-};
-
-/* 新規作成：アドレスとパスワード入力後にコード送信 */
-window.sendVerificationCode = function(){
-  const email = buildEmail("signup");
-  const password = document.getElementById("signupPassword").value;
-
-  if(!email || !email.includes("@")){
-    alert("メールアドレス（またはIDとドメイン）を入力してください");
-    return;
-  }
-  if(!password || password.length < 4){
-    alert("パスワード（4文字以上）を入力してください");
-    return;
-  }
-  if(accounts[email]){
-    alert("このアドレスは既に登録されています。サインインしてください");
-    return;
-  }
-
-  const code = String(Math.floor(100000 + Math.random() * 900000));
-  pendingSignup = { email, password, code };
-
-  document.getElementById("codeVerifyArea").style.display = "block";
-  document.getElementById("codeSentInfo").textContent =
-    `${email} 宛てに確認コードを送信しました（確認コード: ${code}）`;
-  alert(`${email} に確認コードを送信しました。\n確認コード: ${code}`);
-};
-
-/* 新規作成：コード入力で完了しサイトへ戻る */
-window.completeSignup = function(){
-  const inputCode = document.getElementById("verifyCodeInput").value.trim();
-  if(!pendingSignup){
-    alert("先に「コードを送信」を押してください");
-    return;
-  }
-  if(inputCode !== pendingSignup.code){
-    alert("確認コードが一致しません");
-    return;
-  }
-
-  accounts[pendingSignup.email] = {
-    email: pendingSignup.email,
-    password: pendingSignup.password
-  };
-  localStorage.setItem("accounts", JSON.stringify(accounts));
-
-  currentUser = { email: pendingSignup.email };
-  localStorage.setItem("currentUser", JSON.stringify(currentUser));
-
-  pendingSignup = null;
-  document.getElementById("signupUser").value = "";
-  document.getElementById("signupCustomDomain").value = "";
-  document.getElementById("signupPassword").value = "";
-  document.getElementById("verifyCodeInput").value = "";
-  document.getElementById("codeVerifyArea").style.display = "none";
-
-  updateAccountUI();
-  render();
-  alert("アカウント作成が完了しました");
-  showSection("urls");
-};
-
-/* サインイン：アドレスとパスワード入力後にサイトへ戻る */
-window.signInAccount = function(){
-  const email = buildEmail("signin");
-  const password = document.getElementById("signinPassword").value;
-
-  const user = accounts[email];
-  if(!user || user.password !== password){
-    alert("メールアドレスまたはパスワードが正しくありません");
-    return;
-  }
-
-  currentUser = { email: user.email };
-  localStorage.setItem("currentUser", JSON.stringify(currentUser));
-
-  document.getElementById("signinUser").value = "";
-  document.getElementById("signinCustomDomain").value = "";
-  document.getElementById("signinPassword").value = "";
-
-  updateAccountUI();
-  render();
-  alert("サインインしました");
-  showSection("urls");
-};
-
-/* サインアウト */
-window.signOutAccount = function(){
-  currentUser = null;
-  localStorage.removeItem("currentUser");
-  updateAccountUI();
-  render();
-};
 
 /* タイトル検索 */
 window.searchTitle = function(){
@@ -644,10 +363,6 @@ window.showSection = function(name){
   if(name==="settings"){
     document.getElementById("section-settings").classList.add("active");
     document.getElementById("nav-settings").classList.add("active");
-  }else if(name==="account"){
-    document.getElementById("section-account").classList.add("active");
-    document.getElementById("nav-settings").classList.add("active");
-    updateAccountUI();
   }else{
     document.getElementById("section-urls").classList.add("active");
     document.getElementById(navIdForCategory(currentCategory)).classList.add("active");
@@ -679,8 +394,7 @@ function categoryBorderColor(cat){
 function canViewVisibility(vis){
   const visibility = vis || "公開";
   if(visibility === "公開") return true;
-  if(visibility === "限定公開") return Boolean(currentUser) || isAuthed;
-  if(visibility === "非公開") return isAuthed;
+  if(visibility === "限定公開" || visibility === "非公開") return isAuthed;
   return false;
 }
 
@@ -910,7 +624,6 @@ if(localStorage.getItem("theme")==="light"){
 }
 
 /* 初期化 */
-updateAccountUI();
 signInAnonymously(auth).then(()=>cloudLoad());
 render();
 </script>
