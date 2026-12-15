@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>tetsudo-site2</title>
+<title>tetsudo-site4</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
 
 <style>
@@ -12,6 +12,7 @@
   --color-ote:#e74c3c;
   --color-chika:#2980b9;
   --color-etc:#7f8c8d;
+  --color-material:#e67e22;
   --color-data:#f1c40f;
   --color-fav:#ff8800;
 }
@@ -44,6 +45,14 @@ body.light .nav button {
 body.light .nav button.active {
   background:#0099ff;
   color:#fff;
+}
+body.light .modal input,
+body.light .modal textarea,
+body.light .modal select,
+body.light .card input,
+body.light .card select {
+  background:#ececec;
+  color:#222;
 }
 
 header {
@@ -80,9 +89,9 @@ header {
 #nav-ote { background:var(--color-ote); }
 #nav-chika { background:var(--color-chika); }
 #nav-etc { background:var(--color-etc); }
+#nav-material { background:var(--color-material); }
 #nav-data { background:var(--color-data); color:#000; }
 #nav-fav { background:var(--color-fav); }
-#nav-info { background:#0099ff; }
 #nav-settings { background:#444; }
 
 .nav button.active {
@@ -99,9 +108,11 @@ header {
   margin-bottom:14px;
   display:flex;
   justify-content:space-between;
+  gap:12px;
   border-left:6px solid #444;
   width:100%;
   box-sizing:border-box;
+  cursor:pointer;
 }
 
 .item-title {
@@ -122,14 +133,31 @@ header {
   margin-top:8px;
 }
 
+.visibility-badge {
+  display:inline-block;
+  margin-left:8px;
+  padding:2px 8px;
+  border-radius:6px;
+  font-size:12px;
+  font-weight:bold;
+  background:#333;
+  color:#fff;
+}
+
 .item-buttons {
   display:flex;
   flex-direction:column;
   gap:6px;
+  min-width:110px;
 }
-.primary { background:#0099ff; color:#fff; border:none; padding:8px; border-radius:6px; }
-.gray { background:#444; color:#fff; border:none; padding:8px; border-radius:6px; }
-.danger { background:#c33; color:#fff; border:none; padding:8px; border-radius:6px; }
+
+button {
+  cursor:pointer;
+}
+
+.primary { background:#0099ff; color:#fff; border:none; padding:8px 12px; border-radius:6px; }
+.gray { background:#444; color:#fff; border:none; padding:8px 12px; border-radius:6px; }
+.danger { background:#c33; color:#fff; border:none; padding:8px 12px; border-radius:6px; }
 
 .card {
   background:#1c1c1c;
@@ -138,41 +166,55 @@ header {
   margin-bottom:16px;
 }
 
-.circle-tabs {
-  display:flex;
-  gap:10px;
-  justify-content:center;
-  flex-wrap:wrap;
-}
-
-.circle-tab {
-  border-radius:999px;
-  padding:8px 18px;
-  border:1px solid #555;
-  background:#222;
-  color:#eee;
-  cursor:pointer;
-  font-size:14px;
-}
-
-.circle-tab.active {
-  background:#0099ff;
-  border-color:#0099ff;
-}
-
-.weather-week {
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  justify-content:center;
-}
-
-.weather-day {
-  background:#222;
+.card input,
+.card select {
   padding:10px;
   border-radius:8px;
-  width:130px;
-  text-align:center;
+  border:none;
+  background:#2a2a2a;
+  color:#fff;
+  font-size:15px;
+  margin-right:8px;
+  margin-bottom:8px;
+}
+
+.mail-row {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-bottom:8px;
+}
+
+.mail-row input {
+  margin-right:0;
+  margin-bottom:0;
+  flex:1;
+  min-width:160px;
+}
+
+.mail-row select {
+  margin-right:0;
+  margin-bottom:0;
+}
+
+.tab-row {
+  display:flex;
+  gap:8px;
+  margin-bottom:12px;
+}
+
+.account-box {
+  margin-top:8px;
+  padding:12px;
+  border-radius:8px;
+  background:rgba(128,128,128,0.12);
+}
+
+.notice-text {
+  font-size:13px;
+  color:#ffaa44;
+  margin:6px 0 10px;
 }
 
 .modal-bg {
@@ -207,6 +249,7 @@ header {
   color:#fff;
   font-size:15px;
   margin-bottom:12px;
+  box-sizing:border-box;
 }
 
 textarea {
@@ -223,7 +266,7 @@ textarea {
 </head>
 <body>
 
-<header>tetsudo-site2</header>
+<header>tetsudo-site4</header>
 
 <div class="nav">
   <button id="nav-all" class="active" onclick="setCategory('all')">すべて</button>
@@ -232,42 +275,27 @@ textarea {
   <button id="nav-ote" onclick="setCategory('大手私鉄')">大手私鉄</button>
   <button id="nav-chika" onclick="setCategory('地下鉄')">地下鉄</button>
   <button id="nav-etc" onclick="setCategory('その他')">その他</button>
+  <button id="nav-material" onclick="setCategory('材料')">材料</button>
   <button id="nav-data" onclick="setCategory('資料')">資料</button>
   <button id="nav-fav" onclick="setCategory('よく使う')">よく使う</button>
-  <button id="nav-info" onclick="showSection('info')">情報</button>
   <button id="nav-settings" onclick="showSection('settings')">設定</button>
 </div>
 
 <section id="section-urls" class="section active">
-
   <input id="searchInput" placeholder="タイトル検索"
          oninput="searchTitle()"
-         style="width:100%; padding:10px; margin-bottom:12px; border-radius:8px; border:none; font-size:16px;">
+         style="width:100%; padding:10px; margin-bottom:12px; border-radius:8px; border:none; font-size:16px; box-sizing:border-box;">
 
   <div id="urlList"></div>
 </section>
 
-<section id="section-info" class="section">
-  <div class="card">
-    <h3>天気情報（東京）</h3>
-    <div class="circle-tabs">
-      <button class="circle-tab active" data-tab="now" onclick="switchWeatherTab('now')">現在</button>
-      <button class="circle-tab" data-tab="today" onclick="switchWeatherTab('today')">今日</button>
-      <button class="circle-tab" data-tab="week" onclick="switchWeatherTab('week')">1週間</button>
-    </div>
-
-    <div id="weather-now">読み込み中...</div>
-    <div id="weather-today" style="display:none;">読み込み中...</div>
-    <div id="weather-week" style="display:none;">読み込み中...</div>
-  </div>
-
-  <div class="card">
-    <h3>現在時刻</h3>
-    <div id="datetime">読み込み中...</div>
-  </div>
-</section>
-
 <section id="section-settings" class="section">
+  <div class="card">
+    <h3>アカウント設定</h3>
+    <div id="settingsAccountSummary" style="margin-bottom:10px;">未設定（限定公開は非表示）</div>
+    <button class="primary" onclick="showSection('account')">アカウント設定</button>
+  </div>
+
   <div class="card">
     <h3>クラウド同期</h3>
     <button class="primary" onclick="cloudSave()">クラウド保存</button>
@@ -275,15 +303,97 @@ textarea {
   </div>
 
   <div class="card">
-    <h3>URL追加（パスワード必要）</h3>
+    <h3>URL追加・公開設定（パスワード必要）</h3>
     <input id="passInput" type="password" placeholder="パスワードを入力">
     <button class="primary" onclick="checkPass()">認証</button>
     <button id="openAddBtn" class="gray" style="display:none;" onclick="openAddModal()">新規追加画面を開く</button>
+    <div id="passAuthStatus" style="margin-top:8px; font-size:14px;"></div>
   </div>
 
   <div class="card">
     <h3>テーマ切り替え</h3>
     <button class="primary" onclick="toggleTheme()">ライト / ダーク切り替え</button>
+  </div>
+</section>
+
+<section id="section-account" class="section">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h3 style="margin:0;">アカウント設定</h3>
+      <button class="gray" onclick="showSection('settings')">設定に戻る</button>
+    </div>
+
+    <div id="accountStatus" style="margin-top:10px;">未設定（限定公開は非表示）</div>
+
+    <div id="accountAuthForms">
+      <div class="tab-row">
+        <button id="tabSignup" class="primary" onclick="switchAccountTab('signup')">新規作成</button>
+        <button id="tabSignin" class="gray" onclick="switchAccountTab('signin')">サインイン</button>
+      </div>
+
+      <!-- 新規作成 -->
+      <div id="signupPanel" class="account-box">
+        <h4>新規作成</h4>
+        <div class="mail-row">
+          <input id="signupUser" type="text" placeholder="メールアドレスまたはID">
+          <span>@</span>
+          <select id="signupDomain" onchange="toggleCustomDomain('signup')">
+            <option value="gmail.com">gmail.com（Google）</option>
+            <option value="outlook.com">outlook.com（Microsoft）</option>
+            <option value="hotmail.com">hotmail.com（Microsoft）</option>
+            <option value="icloud.com">icloud.com（Apple）</option>
+            <option value="x.com">x.com</option>
+            <option value="facebox">facebox</option>
+            <option value="line">line</option>
+            <option value="custom">その他（手入力）</option>
+          </select>
+        </div>
+        <div id="signupCustomDomainRow" style="display:none;">
+          <input id="signupCustomDomain" type="text" placeholder="ドメインを入力（例: yahoo.co.jp）">
+        </div>
+        <input id="signupPassword" type="password" placeholder="パスワードを設定">
+        <div>
+          <button class="primary" onclick="sendVerificationCode()">コードを送信</button>
+        </div>
+
+        <div id="codeVerifyArea" style="display:none; margin-top:10px;">
+          <div id="codeSentInfo" class="notice-text"></div>
+          <input id="verifyCodeInput" type="text" placeholder="届いた6桁コードを入力">
+          <button class="primary" onclick="completeSignup()">完了してサイトへ戻る</button>
+        </div>
+      </div>
+
+      <!-- サインイン -->
+      <div id="signinPanel" class="account-box" style="display:none;">
+        <h4>サインイン</h4>
+        <div class="mail-row">
+          <input id="signinUser" type="text" placeholder="メールアドレスまたはID">
+          <span>@</span>
+          <select id="signinDomain" onchange="toggleCustomDomain('signin')">
+            <option value="gmail.com">gmail.com（Google）</option>
+            <option value="outlook.com">outlook.com（Microsoft）</option>
+            <option value="hotmail.com">hotmail.com（Microsoft）</option>
+            <option value="icloud.com">icloud.com（Apple）</option>
+            <option value="x.com">x.com</option>
+            <option value="facebox">facebox</option>
+            <option value="line">line</option>
+            <option value="custom">その他（手入力）</option>
+          </select>
+        </div>
+        <div id="signinCustomDomainRow" style="display:none;">
+          <input id="signinCustomDomain" type="text" placeholder="ドメインを入力（例: yahoo.co.jp）">
+        </div>
+        <input id="signinPassword" type="password" placeholder="パスワード">
+        <div>
+          <button class="primary" onclick="signInAccount()">サインインしてサイトへ戻る</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="accountSignedInBox" class="account-box" style="display:none;">
+      <div id="signedInEmailText"></div>
+      <button class="danger" style="margin-top:8px;" onclick="signOutAccount()">サインアウト</button>
+    </div>
   </div>
 </section>
 
@@ -301,8 +411,15 @@ textarea {
       <option value="大手私鉄">大手私鉄</option>
       <option value="地下鉄">地下鉄</option>
       <option value="その他">その他</option>
+      <option value="材料">材料</option>
       <option value="資料">資料</option>
       <option value="よく使う">よく使う</option>
+    </select>
+
+    <select id="formVisibility">
+      <option value="公開">公開</option>
+      <option value="限定公開">限定公開</option>
+      <option value="非公開">非公開</option>
     </select>
 
     <div class="modal-buttons">
@@ -311,6 +428,7 @@ textarea {
     </div>
   </div>
 </div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
 import { getDatabase, ref, set, onValue, get } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
@@ -332,11 +450,170 @@ const db = getDatabase();
 const auth = getAuth();
 
 /* ローカルデータ */
-let urls = JSON.parse(localStorage.getItem("urls") || "[]");
+let urls = JSON.parse(localStorage.getItem("urls") || "[]").map(item => ({
+  ...item,
+  visibility: item.visibility || "公開"
+}));
+let accounts = JSON.parse(localStorage.getItem("accounts") || "{}");
+let currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+let pendingSignup = null;
+
 let currentCategory = "all";
 let editIndex = null;
 let isAuthed = false;
 let searchKeyword = "";
+
+/* カスタムドメイン欄表示 */
+window.toggleCustomDomain = function(prefix){
+  const sel = document.getElementById(prefix + "Domain");
+  const row = document.getElementById(prefix + "CustomDomainRow");
+  row.style.display = sel.value === "custom" ? "block" : "none";
+};
+
+/* アドレス組み立て */
+function buildEmail(prefix){
+  const rawUser = document.getElementById(prefix + "User").value.trim().toLowerCase();
+  const selDomain = document.getElementById(prefix + "Domain").value;
+
+  if(!rawUser) return "";
+
+  if(rawUser.includes("@")){
+    return rawUser;
+  }
+
+  let domain = selDomain;
+  if(selDomain === "custom"){
+    domain = document.getElementById(prefix + "CustomDomain").value.trim().toLowerCase().replace(/^@+/, "");
+    if(!domain) return "";
+  }
+
+  return `${rawUser}@${domain}`;
+}
+
+/* アカウントUI更新 */
+function updateAccountUI(){
+  const statusEl = document.getElementById("accountStatus");
+  const summaryEl = document.getElementById("settingsAccountSummary");
+  const authFormsEl = document.getElementById("accountAuthForms");
+  const signedInBoxEl = document.getElementById("accountSignedInBox");
+  const signedInEmailTextEl = document.getElementById("signedInEmailText");
+
+  if(currentUser && currentUser.email){
+    statusEl.textContent = "アカウント設定済み（限定公開を表示中）";
+    summaryEl.textContent = `設定済み: ${currentUser.email}（限定公開を表示中）`;
+    authFormsEl.style.display = "none";
+    signedInBoxEl.style.display = "block";
+    signedInEmailTextEl.textContent = "サインイン中: " + currentUser.email;
+  } else {
+    statusEl.textContent = "未設定（限定公開は非表示）";
+    summaryEl.textContent = "未設定（限定公開は非表示）";
+    authFormsEl.style.display = "block";
+    signedInBoxEl.style.display = "none";
+    signedInEmailTextEl.textContent = "";
+  }
+}
+
+/* 新規作成 / サインイン タブ切替 */
+window.switchAccountTab = function(tab){
+  const isSignup = tab === "signup";
+  document.getElementById("tabSignup").className = isSignup ? "primary" : "gray";
+  document.getElementById("tabSignin").className = !isSignup ? "primary" : "gray";
+  document.getElementById("signupPanel").style.display = isSignup ? "block" : "none";
+  document.getElementById("signinPanel").style.display = !isSignup ? "block" : "none";
+};
+
+/* 新規作成：アドレスとパスワード入力後にコード送信 */
+window.sendVerificationCode = function(){
+  const email = buildEmail("signup");
+  const password = document.getElementById("signupPassword").value;
+
+  if(!email || !email.includes("@")){
+    alert("メールアドレス（またはIDとドメイン）を入力してください");
+    return;
+  }
+  if(!password || password.length < 4){
+    alert("パスワード（4文字以上）を入力してください");
+    return;
+  }
+  if(accounts[email]){
+    alert("このアドレスは既に登録されています。サインインしてください");
+    return;
+  }
+
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  pendingSignup = { email, password, code };
+
+  document.getElementById("codeVerifyArea").style.display = "block";
+  document.getElementById("codeSentInfo").textContent =
+    `${email} 宛てに確認コードを送信しました（確認コード: ${code}）`;
+  alert(`${email} に確認コードを送信しました。\n確認コード: ${code}`);
+};
+
+/* 新規作成：コード入力で完了しサイトへ戻る */
+window.completeSignup = function(){
+  const inputCode = document.getElementById("verifyCodeInput").value.trim();
+  if(!pendingSignup){
+    alert("先に「コードを送信」を押してください");
+    return;
+  }
+  if(inputCode !== pendingSignup.code){
+    alert("確認コードが一致しません");
+    return;
+  }
+
+  accounts[pendingSignup.email] = {
+    email: pendingSignup.email,
+    password: pendingSignup.password
+  };
+  localStorage.setItem("accounts", JSON.stringify(accounts));
+
+  currentUser = { email: pendingSignup.email };
+  localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+  pendingSignup = null;
+  document.getElementById("signupUser").value = "";
+  document.getElementById("signupCustomDomain").value = "";
+  document.getElementById("signupPassword").value = "";
+  document.getElementById("verifyCodeInput").value = "";
+  document.getElementById("codeVerifyArea").style.display = "none";
+
+  updateAccountUI();
+  render();
+  alert("アカウント作成が完了しました");
+  showSection("urls");
+};
+
+/* サインイン：アドレスとパスワード入力後にサイトへ戻る */
+window.signInAccount = function(){
+  const email = buildEmail("signin");
+  const password = document.getElementById("signinPassword").value;
+
+  const user = accounts[email];
+  if(!user || user.password !== password){
+    alert("メールアドレスまたはパスワードが正しくありません");
+    return;
+  }
+
+  currentUser = { email: user.email };
+  localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+  document.getElementById("signinUser").value = "";
+  document.getElementById("signinCustomDomain").value = "";
+  document.getElementById("signinPassword").value = "";
+
+  updateAccountUI();
+  render();
+  alert("サインインしました");
+  showSection("urls");
+};
+
+/* サインアウト */
+window.signOutAccount = function(){
+  currentUser = null;
+  localStorage.removeItem("currentUser");
+  updateAccountUI();
+  render();
+};
 
 /* タイトル検索 */
 window.searchTitle = function(){
@@ -353,6 +630,7 @@ function navIdForCategory(cat){
     "大手私鉄":"nav-ote",
     "地下鉄":"nav-chika",
     "その他":"nav-etc",
+    "材料":"nav-material",
     "資料":"nav-data",
     "よく使う":"nav-fav"
   }[cat] || "nav-all";
@@ -363,15 +641,16 @@ window.showSection = function(name){
   document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
   document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
 
-  if(name==="info"){
-    document.getElementById("section-info").classList.add("active");
-    document.getElementById("nav-info").classList.add("active");
-  }else if(name==="settings"){
+  if(name==="settings"){
     document.getElementById("section-settings").classList.add("active");
     document.getElementById("nav-settings").classList.add("active");
+  }else if(name==="account"){
+    document.getElementById("section-account").classList.add("active");
+    document.getElementById("nav-settings").classList.add("active");
+    updateAccountUI();
   }else{
     document.getElementById("section-urls").classList.add("active");
-    document.getElementById("nav-all").classList.add("active");
+    document.getElementById(navIdForCategory(currentCategory)).classList.add("active");
   }
 };
 
@@ -379,10 +658,6 @@ window.showSection = function(name){
 window.setCategory = function(cat){
   currentCategory = cat;
   showSection("urls");
-
-  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
-  document.getElementById(navIdForCategory(cat)).classList.add("active");
-
   render();
 };
 
@@ -394,9 +669,19 @@ function categoryBorderColor(cat){
     "大手私鉄":"var(--color-ote)",
     "地下鉄":"var(--color-chika)",
     "その他":"var(--color-etc)",
+    "材料":"var(--color-material)",
     "資料":"var(--color-data)",
     "よく使う":"var(--color-fav)"
   }[cat] || "#444";
+}
+
+/* 公開状態ごとの表示可否 */
+function canViewVisibility(vis){
+  const visibility = vis || "公開";
+  if(visibility === "公開") return true;
+  if(visibility === "限定公開") return Boolean(currentUser) || isAuthed;
+  if(visibility === "非公開") return isAuthed;
+  return false;
 }
 
 /* URL描画 */
@@ -404,48 +689,70 @@ function render(){
   const list = document.getElementById("urlList");
   list.innerHTML = "";
 
-  let filtered = urls;
+  let indexed = urls.map((item, index) => ({
+    item: { ...item, visibility: item.visibility || "公開" },
+    index
+  }));
+
+  /* 公開設定フィルタ */
+  indexed = indexed.filter(obj => canViewVisibility(obj.item.visibility));
 
   /* カテゴリ絞り込み */
   if(currentCategory !== "all"){
-    filtered = filtered.filter(u => u.category === currentCategory);
+    indexed = indexed.filter(obj => obj.item.category === currentCategory);
   } else {
-    /* すべて → 資料を除外 */
-    filtered = filtered.filter(u => u.category !== "資料");
+    const excludedCategories = ["資料", "よく使う", "材料"];
+    indexed = indexed.filter(obj => !excludedCategories.includes(obj.item.category));
   }
 
   /* タイトル検索 */
   if(searchKeyword !== ""){
-    filtered = filtered.filter(u => u.title.includes(searchKeyword));
+    indexed = indexed.filter(obj => obj.item.title.includes(searchKeyword));
   }
 
-  /* 五十音順 */
-  filtered.sort((a,b)=>a.title.localeCompare(b.title,"ja"));
+  /* ソート */
+  indexed.sort((a, b) => {
+    const titleCmp = a.item.title.localeCompare(b.item.title, "ja", { numeric: true });
+    if (titleCmp !== 0) return titleCmp;
 
-  filtered.forEach((item)=>{
-    const realIndex = urls.indexOf(item);
+    const detailA = a.item.detail || "";
+    const detailB = b.item.detail || "";
+    const detailCmp = detailA.localeCompare(detailB, "ja", { numeric: true });
+    if (detailCmp !== 0) return detailCmp;
 
+    return a.index - b.index;
+  });
+
+  indexed.forEach(({ item, index: realIndex })=>{
     const div = document.createElement("div");
     div.className="item";
     div.style.borderLeftColor = categoryBorderColor(item.category);
 
     div.addEventListener("click", (e) => {
-      if (e.target.tagName.toLowerCase() === "button") return;
+      if (e.target.tagName.toLowerCase() === "button" || e.target.tagName.toLowerCase() === "select") return;
       window.open(item.url, "_blank");
     });
 
     let buttonsHtml = "";
     if(isAuthed){
       buttonsHtml = `
+        <select aria-label="公開設定" onchange="changeVisibility(${realIndex}, this.value)">
+          <option value="公開" ${item.visibility === "公開" ? "selected" : ""}>公開</option>
+          <option value="限定公開" ${item.visibility === "限定公開" ? "selected" : ""}>限定公開</option>
+          <option value="非公開" ${item.visibility === "非公開" ? "selected" : ""}>非公開</option>
+        </select>
         <button class="gray" onclick="openEditModal(${realIndex})">編集</button>
         <button class="danger" onclick="removeUrl(${realIndex})">削除</button>
       `;
     }
 
-    /* タイトル左上・大きく、詳細は改行反映、URLは非表示 */
+    const badgeHtml = isAuthed || item.visibility !== "公開"
+      ? `<span class="visibility-badge">${item.visibility}</span>`
+      : "";
+
     div.innerHTML = `
       <div class="item-inner" style="width:100%;">
-        <div class="item-title">${item.title}</div>
+        <div class="item-title">${item.title}${badgeHtml}</div>
 
         <div class="item-detail">
           ${(item.detail || "").replace(/\n/g, "<br>")}
@@ -460,11 +767,20 @@ function render(){
   });
 }
 
+/* カードごとの公開設定変更 */
+window.changeVisibility = function(index, visibility){
+  if(!isAuthed) return;
+  urls[index].visibility = visibility;
+  localStorage.setItem("urls", JSON.stringify(urls));
+  render();
+};
+
 /* パスワード認証 */
 window.checkPass = function(){
   if(document.getElementById("passInput").value==="0829"){
     isAuthed = true;
     document.getElementById("openAddBtn").style.display="inline-block";
+    document.getElementById("passAuthStatus").textContent="認証済み：各カードの公開設定・追加・編集・削除が可能です";
     alert("認証成功");
     render();
   }else{
@@ -474,6 +790,10 @@ window.checkPass = function(){
 
 /* モーダル（追加） */
 window.openAddModal = function(){
+  if(!isAuthed){
+    alert("パスワード認証が必要です");
+    return;
+  }
   editIndex=null;
 
   document.getElementById("modalTitle").textContent="新規追加";
@@ -483,12 +803,14 @@ window.openAddModal = function(){
   document.getElementById("formUrl").value="";
   document.getElementById("formDetail").value="";
   document.getElementById("formCategory").value="京王";
+  document.getElementById("formVisibility").value="公開";
 
   document.getElementById("modalBg").style.display="flex";
 };
 
 /* モーダル（編集） */
 window.openEditModal = function(i){
+  if(!isAuthed) return;
   editIndex=i;
   const item=urls[i];
 
@@ -499,6 +821,7 @@ window.openEditModal = function(i){
   document.getElementById("formUrl").value=item.url;
   document.getElementById("formDetail").value=item.detail;
   document.getElementById("formCategory").value=item.category;
+  document.getElementById("formVisibility").value=item.visibility || "公開";
 
   document.getElementById("modalBg").style.display="flex";
 };
@@ -510,17 +833,19 @@ window.closeModal = function(){
 
 /* モーダル送信 */
 window.submitModal = function(){
+  if(!isAuthed) return;
   const title=document.getElementById("formTitle").value.trim();
   const url=document.getElementById("formUrl").value.trim();
   const detail=document.getElementById("formDetail").value.trim();
   const category=document.getElementById("formCategory").value;
+  const visibility=document.getElementById("formVisibility").value;
 
   if(!title || !url){
     alert("タイトルとURLは必須です");
     return;
   }
 
-  const data={title,url,detail,category};
+  const data={title,url,detail,category,visibility};
 
   if(editIndex===null){
     urls.push(data);
@@ -535,6 +860,7 @@ window.submitModal = function(){
 
 /* 削除 */
 window.removeUrl = function(i){
+  if(!isAuthed) return;
   if(!confirm("削除しますか？")) return;
 
   urls.splice(i,1);
@@ -552,7 +878,11 @@ window.cloudSave = function(){
 /* クラウド受信（手動） */
 window.cloudLoad = async function(){
   const snapshot = await get(ref(db,"urlData"));
-  urls = snapshot.val() || [];
+  const raw = snapshot.val() || [];
+  urls = raw.map(item => ({
+    ...item,
+    visibility: item.visibility || "公開"
+  }));
   localStorage.setItem("urls", JSON.stringify(urls));
   render();
   alert("クラウドから受信しました");
@@ -560,97 +890,14 @@ window.cloudLoad = async function(){
 
 /* 自動同期 */
 onValue(ref(db,"urlData"), snap=>{
-  urls = snap.val() || [];
+  const raw = snap.val() || [];
+  urls = raw.map(item => ({
+    ...item,
+    visibility: item.visibility || "公開"
+  }));
   localStorage.setItem("urls", JSON.stringify(urls));
   render();
 });
-
-/* 天気API */
-const weatherApiKey="d47572a1cd7e50746a614ef286b5375c";
-const lat=35.68, lon=139.76;
-
-/* 現在の天気 */
-async function loadCurrentWeather(){
-  const el=document.getElementById("weather-now");
-  try{
-    const r=await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${weatherApiKey}&lang=ja&units=metric`);
-    const d=await r.json();
-    el.innerHTML=`
-      <div style="text-align:center;">
-        <img src="https://openweathermap.org/img/wn/${d.weather[0].icon}@4x.png" width="80">
-        <div>${d.weather[0].description}</div>
-        <div>${d.main.temp}℃</div>
-      </div>`;
-  }catch{ el.textContent="失敗"; }
-}
-
-/* 今日の天気 */
-async function loadTodayWeather(){
-  const el=document.getElementById("weather-today");
-  try{
-    const r=await fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${weatherApiKey}&lang=ja&units=metric`);
-    const d=await r.json();
-    const t=d.list[0];
-    el.innerHTML=`
-      <div style="text-align:center;">
-        <img src="https://openweathermap.org/img/wn/${t.weather[0].icon}@4x.png" width="80">
-        <div>${t.weather[0].description}</div>
-        <div>${t.main.temp}℃</div>
-      </div>`;
-  }catch{ el.textContent="失敗"; }
-}
-
-/* 1週間の天気 */
-async function loadWeeklyWeather(){
-  const el=document.getElementById("weather-week");
-  try{
-    const r=await fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${weatherApiKey}&lang=ja&units=metric`);
-    const d=await r.json();
-
-    const wrap=document.createElement("div");
-    wrap.className="weather-week";
-
-    for(let i=0;i<7;i++){
-      const day=d.list[i];
-      const dt=new Date(day.dt*1000);
-      const label=`${dt.getMonth()+1}/${dt.getDate()}`;
-
-      const box=document.createElement("div");
-      box.className="weather-day";
-      box.innerHTML=`
-        <div>${label}</div>
-        <img src="https://openweathermap.org/img/wn/${day.weather[0].icon}.png" width="40">
-        <div>${day.weather[0].description}</div>
-        <div>${day.main.temp}℃</div>
-      `;
-      wrap.appendChild(box);
-    }
-
-    el.innerHTML="";
-    el.appendChild(wrap);
-  }catch{ el.textContent="失敗"; }
-}
-
-/* 天気タブ切り替え */
-window.switchWeatherTab = function(tab){
-  document.querySelectorAll(".circle-tab").forEach(b=>{
-    b.classList.toggle("active", b.dataset.tab===tab);
-  });
-
-  document.getElementById("weather-now").style.display = tab==="now"?"block":"none";
-  document.getElementById("weather-today").style.display = tab==="today"?"block":"none";
-  document.getElementById("weather-week").style.display = tab==="week"?"block":"none";
-};
-
-/* 時計 */
-function startClock(){
-  setInterval(()=>{
-    const now=new Date();
-    document.getElementById("datetime").textContent=
-      `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 `
-      +`${now.getHours()}時${String(now.getMinutes()).padStart(2,"0")}分${String(now.getSeconds()).padStart(2,"0")}秒`;
-  },1000);
-}
 
 /* テーマ切り替え */
 window.toggleTheme = function(){
@@ -663,12 +910,9 @@ if(localStorage.getItem("theme")==="light"){
 }
 
 /* 初期化 */
+updateAccountUI();
 signInAnonymously(auth).then(()=>cloudLoad());
 render();
-startClock();
-loadCurrentWeather();
-loadTodayWeather();
-loadWeeklyWeather();
 </script>
 
 </body>
